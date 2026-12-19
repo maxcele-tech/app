@@ -273,6 +273,16 @@ static BOOL ShouldHideTimelineItem(id item, BHTimelineFilterContext* context) {
     id viewModel = unwrapDataViewItem(item);
     NSString* className = NSStringFromClass([viewModel classForCoder]);
 
+    NSString* entryID = ItemEntryID(viewModel);
+
+    if (!entryID) {
+        return NO;
+    }
+
+    if (context.inConversation && [entryID hasPrefix:@"tweetdetailrelatedtweets"]) {
+        return NO;
+    }
+
     if (context.hideVerified && BHShouldHideVerifiedItem(viewModel, context)) {
         return YES;
     }
@@ -316,12 +326,6 @@ static BOOL ShouldHideTimelineItem(id item, BHTimelineFilterContext* context) {
 
     if (!context.inProfile && context.hidePaidTweets && ItemIsPaidTweet(viewModel)) {
         return YES;
-    }
-
-    NSString* entryID = ItemEntryID(viewModel);
-
-    if (!entryID) {
-        return NO;
     }
 
     if (context.hideWhoToFollow && [entryID containsString:@"who-to-follow"]) {
